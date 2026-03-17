@@ -1,15 +1,12 @@
-use std::sync::Arc;
-
 use axum::{Router, routing::get};
 
-use crate::votes::{repository::VoteRepository, service::VoteService};
+use crate::state::AppState;
 
-pub fn router() -> Router {
-    let vote_service = Arc::new(VoteService::new(VoteRepository::new()));
-
+pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/health", get(health))
-        .merge(crate::votes::handlers::router(vote_service))
+        .merge(crate::votes::handlers::router())
+        .with_state(state)
 }
 
 async fn health() -> &'static str {

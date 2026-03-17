@@ -1,4 +1,5 @@
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
+use uprs::state::AppState;
 
 #[tokio::main]
 async fn main() {
@@ -13,5 +14,7 @@ async fn main() {
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
     tracing::info!("listening on {}", listener.local_addr().unwrap());
-    axum::serve(listener, uprs::app()).await.unwrap();
+    axum::serve(listener, uprs::app(AppState::new().await))
+        .await
+        .unwrap();
 }
