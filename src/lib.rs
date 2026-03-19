@@ -1,6 +1,7 @@
 pub mod env;
 pub mod routes;
 pub mod state;
+pub mod test_helpers;
 pub mod votes;
 
 use axum::Router;
