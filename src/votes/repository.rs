@@ -4,6 +4,13 @@ use uuid::Uuid;
 
 use crate::votes::model::BestSlugs;
 
+pub async fn delete_votes_for_slug(slug: &str, db: &PgPool) -> Result<()> {
+    query("delete from votes where slug = $1")
+        .bind(slug)
+        .execute(db)
+        .await?;
+    Ok(())
+}
 pub async fn vote_exists(slug: &str, voter_id: &Uuid, db: &PgPool) -> Result<bool> {
     let count: i64 = query_scalar("select count(*) from votes where slug=$1 and voter_id=$2")
         .bind(slug)
