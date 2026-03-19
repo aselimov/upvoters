@@ -8,7 +8,7 @@ on:
 
 jobs:
   publish:
-    runs-on: docker
+    runs-on: ubuntu-22.04
     env:
       CARGO_TERM_COLOR: always
       CARGO_REGISTRIES_FORGEJO_TOKEN: Bearer ${{ secrets.FORGEJO_CARGO_TOKEN }}
