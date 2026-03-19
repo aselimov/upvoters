@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Deserialize)]
-pub struct CreateVoteRequest {}
-
-#[derive(Serialize)]
-pub struct VoteResponse {}
+#[derive(Serialize, Deserialize)]
+pub struct VotesAndDidVote {
+    pub vote_count: i64,
+    pub voted: bool,
+}
