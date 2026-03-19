@@ -12,5 +12,17 @@ services:
       - ./db/migrations:/docker-entrypoint-initdb.d # run initial schema
     ports:
       - "5432:5432"
+
+  app:
+    build: .
+    container_name: uprs_app
+    restart: always
+    environment:
+      POSTGRES_CONNECTION_STRING: postgres://uprs:password123@db:5432/uprs
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+
 volumes:
   pgdata:

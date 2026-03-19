@@ -1,7 +1,8 @@
 [package]
-name = "uprs"
+name = "upvoters"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 
 [dependencies]
 anyhow = "1"
