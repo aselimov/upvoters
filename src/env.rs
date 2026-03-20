@@ -4,6 +4,7 @@ use std::env;
 pub struct Env {
     pub postgres_connection_string: String,
     pub allowed_origins: Vec<String>,
+    pub port: String,
 }
 
 impl Env {
@@ -17,9 +18,13 @@ impl Env {
             .map(|s| s.trim().to_string())
             .collect();
 
+        let port = env::var("PORT")
+            .unwrap_or_else(|_| "3000".to_string());
+
         Env {
             postgres_connection_string,
             allowed_origins,
+            port,
         }
     }
 }

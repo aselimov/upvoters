@@ -141,6 +141,8 @@ mod tests {
             db,
             env: Env {
                 postgres_connection_string: String::new(),
+                allowed_origins: vec![],
+                port: "3000".to_string(),
             },
         }
     }
