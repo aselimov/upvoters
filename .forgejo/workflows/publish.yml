@@ -47,7 +47,8 @@ jobs:
         run: |
           . "$HOME/.cargo/env"
           cargo build --release --locked
-          mv target/release/upvoters upvoters-linux-x86_64
+          mkdir -p dist/release
+          mv target/release/upvoters dist/release/upvoters-linux-x86_64
 
       - name: Create release
         uses: https://data.forgejo.org/actions/forgejo-release@v2
@@ -55,5 +56,4 @@ jobs:
           direction: upload
           tag: ${{ github.ref_name }}
           release-notes: "Release ${{ github.ref_name }}"
-          files: upvoters-linux-x86_64
           token: ${{ secrets.GITHUB_TOKEN }}
