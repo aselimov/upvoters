@@ -18,8 +18,7 @@ impl Env {
             .map(|s| s.trim().to_string())
             .collect();
 
-        let port = env::var("PORT")
-            .unwrap_or_else(|_| "3000".to_string());
+        let port = env::var("PORT").unwrap_or_else(|_| "3000".to_string());
 
         Env {
             postgres_connection_string,

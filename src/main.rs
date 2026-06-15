@@ -14,9 +14,9 @@ async fn main() {
 
     let state = AppState::new().await;
     let port = &state.env.port;
-    let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{port}")).await.unwrap();
-    tracing::info!("listening on {}", listener.local_addr().unwrap());
-    axum::serve(listener, upvoters::app(state))
+    let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{port}"))
         .await
         .unwrap();
+    tracing::info!("listening on {}", listener.local_addr().unwrap());
+    axum::serve(listener, upvoters::app(state)).await.unwrap();
 }
