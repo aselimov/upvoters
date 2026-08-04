@@ -13,6 +13,7 @@ use uuid::Uuid;
 use crate::{
     state::AppState,
     votes::{
+        model::VoteRequest,
         repository::{delete_vote, get_top_n_slugs, insert_new_vote},
         service::get_votes_and_voted,
     },
@@ -51,10 +52,12 @@ async fn upvote_handler(
     jar: CookieJar,
     Path(slug): Path<String>,
     State(state): State<AppState>,
+    Json(upvote_payload): Json<VoteRequest>,
 ) -> impl IntoResponse {
     let (jar, voter_id) = get_or_init_voter_id(jar);
 
-    match insert_new_vote(&slug, &voter_id, &state.db).await {
+    info!("{:?}", upvote_payload);
+    match insert_new_vote(&slug, &voter_id, upvote_payload.title, &state.db).await {
         Ok(()) => {
             info!(slug = %slug, voter_id = %voter_id, "upvoted successfully");
             (StatusCode::OK, jar, "Successfully upvoted")
@@ -260,7 +263,7 @@ mod tests {
         let slug = "delete_vote_handler_removes_vote_for_cookie_voter";
         let voter_id = Uuid::from_u128(0xdef);
         delete_votes_for_slug(slug, &db).await.unwrap();
-        insert_new_vote(slug, &voter_id, &db).await.unwrap();
+        insert_new_vote(slug, &voter_id, None, &db).await.unwrap();
 
         let app = crate::app(test_state(db.clone()));
         let request = Request::builder()
@@ -309,8 +312,10 @@ mod tests {
         let voter_id = Uuid::from_u128(0x123);
         let other_voter_id = Uuid::from_u128(0x456);
         delete_votes_for_slug(slug, &db).await.unwrap();
-        insert_new_vote(slug, &voter_id, &db).await.unwrap();
-        insert_new_vote(slug, &other_voter_id, &db).await.unwrap();
+        insert_new_vote(slug, &voter_id, None, &db).await.unwrap();
+        insert_new_vote(slug, &other_voter_id, None, &db)
+            .await
+            .unwrap();
 
         let app = crate::app(test_state(db.clone()));
         let request = Request::builder()
@@ -337,7 +342,7 @@ mod tests {
         let slug = "get_votes_and_voted_handler_sets_cookie_for_new_voter";
         let existing_voter_id = Uuid::from_u128(0x789);
         delete_votes_for_slug(slug, &db).await.unwrap();
-        insert_new_vote(slug, &existing_voter_id, &db)
+        insert_new_vote(slug, &existing_voter_id, None, &db)
             .await
             .unwrap();
 
@@ -378,12 +383,16 @@ mod tests {
             Uuid::from_u128(0x101),
             Uuid::from_u128(0x102),
         ] {
-            insert_new_vote(slugs[0], &voter_id, &db).await.unwrap();
+            insert_new_vote(slugs[0], &voter_id, None, &db)
+                .await
+                .unwrap();
         }
         for voter_id in [Uuid::from_u128(0x200), Uuid::from_u128(0x201)] {
-            insert_new_vote(slugs[1], &voter_id, &db).await.unwrap();
+            insert_new_vote(slugs[1], &voter_id, None, &db)
+                .await
+                .unwrap();
         }
-        insert_new_vote(slugs[2], &Uuid::from_u128(0x300), &db)
+        insert_new_vote(slugs[2], &Uuid::from_u128(0x300), None, &db)
             .await
             .unwrap();
 

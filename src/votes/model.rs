@@ -3,6 +3,12 @@ use serde::{Deserialize, Serialize};
 use sqlx::prelude::FromRow;
 use uuid::Uuid;
 
+/// Struct representing a vote request
+#[derive(Debug, Deserialize)]
+pub struct VoteRequest {
+    pub title: Option<String>,
+}
+
 /// Struct representing a single vote (row) in the votes table
 #[derive(Debug, FromRow)]
 pub struct Vote {
@@ -16,4 +22,5 @@ pub struct Vote {
 pub struct BestSlugs {
     pub slug: String,
     pub vote_count: i64,
+    pub title: String,
 }

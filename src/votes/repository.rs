@@ -19,7 +19,12 @@ pub async fn vote_exists(slug: &str, voter_id: &Uuid, db: &PgPool) -> Result<boo
         .await?;
     Ok(count > 0)
 }
-pub async fn insert_new_vote(slug: &str, voter_id: &Uuid, db: &PgPool) -> Result<()> {
+pub async fn insert_new_vote(
+    slug: &str,
+    voter_id: &Uuid,
+    title: Option<String>,
+    db: &PgPool,
+) -> Result<()> {
     query(
         r#"insert into votes (slug, voter_id) 
              values ($1, $2) 
@@ -29,6 +34,14 @@ pub async fn insert_new_vote(slug: &str, voter_id: &Uuid, db: &PgPool) -> Result
     .bind(voter_id)
     .execute(db)
     .await?;
+
+    if let Some(title) = title {
+        query(r#"insert into titles values ($1, $2)"#)
+            .bind(slug)
+            .bind(title)
+            .execute(db)
+            .await?;
+    }
     Ok(())
 }
 
@@ -43,9 +56,9 @@ pub async fn get_vote_count_for_slug(slug: &str, db: &PgPool) -> Result<i64> {
 pub async fn get_top_n_slugs(n: i64, db: &PgPool) -> Result<Vec<BestSlugs>> {
     if n > 0 {
         let top_slugs = query_as::<_, BestSlugs>(
-            r#"select slug, count(*) AS vote_count
-               from votes
-               group by slug
+            r#"select slug, title, count(*) AS vote_count
+               from votes natural join titles
+               group by slug, title
                order by vote_count desc
                limit $1
             "#,
@@ -130,7 +143,7 @@ mod postgres_tests {
         cleanup(&db, &votes).await;
 
         for (slug, voter_id) in votes.iter() {
-            insert_new_vote(slug, voter_id, &db)
+            insert_new_vote(slug, voter_id, None, &db)
                 .await
                 .expect("Insertions to db failed");
         }
@@ -196,22 +209,22 @@ mod postgres_tests {
         )];
         cleanup(&db, &votes).await;
 
-        insert_new_vote(&votes[0].0, &votes[0].1, &db)
+        insert_new_vote(&votes[0].0, &votes[0].1, None, &db)
             .await
             .unwrap();
-        insert_new_vote(&votes[0].0, &votes[0].1, &db)
+        insert_new_vote(&votes[0].0, &votes[0].1, None, &db)
             .await
             .unwrap();
-        insert_new_vote(&votes[0].0, &votes[0].1, &db)
+        insert_new_vote(&votes[0].0, &votes[0].1, None, &db)
             .await
             .unwrap();
-        insert_new_vote(&votes[0].0, &votes[0].1, &db)
+        insert_new_vote(&votes[0].0, &votes[0].1, None, &db)
             .await
             .unwrap();
-        insert_new_vote(&votes[0].0, &votes[0].1, &db)
+        insert_new_vote(&votes[0].0, &votes[0].1, None, &db)
             .await
             .unwrap();
-        insert_new_vote(&votes[0].0, &votes[0].1, &db)
+        insert_new_vote(&votes[0].0, &votes[0].1, None, &db)
             .await
             .unwrap();
 
@@ -231,7 +244,7 @@ mod postgres_tests {
         )];
         cleanup(&db, &votes).await;
 
-        insert_new_vote(&votes[0].0, &votes[0].1, &db)
+        insert_new_vote(&votes[0].0, &votes[0].1, None, &db)
             .await
             .unwrap();
 
@@ -265,10 +278,10 @@ mod postgres_tests {
         ];
         cleanup(&db, &votes).await;
 
-        insert_new_vote(&votes[0].0, &votes[0].1, &db)
+        insert_new_vote(&votes[0].0, &votes[0].1, None, &db)
             .await
             .unwrap();
-        insert_new_vote(&votes[1].0, &votes[1].1, &db)
+        insert_new_vote(&votes[1].0, &votes[1].1, None, &db)
             .await
             .unwrap();
 
